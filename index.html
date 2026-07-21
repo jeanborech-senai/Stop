@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stop! 🎯</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- TELA 1 — LOBBY -->
+  <div id="screen-lobby" class="screen active">
+    <div class="lobby-center">
+      <div class="logo-badge">🎯</div>
+      <h1 class="logo-title">STOP!</h1>
+      <p class="logo-sub">O jogo da sala de aula</p>
+      <div class="card">
+        <label class="field-label">Seu nome</label>
+        <input id="lobby-name" type="text" class="field-input" placeholder="Digite seu nome…" maxlength="24" autocomplete="off" />
+        <label class="field-label mt">Seu PIN (4 dígitos)</label>
+        <input id="lobby-pin" type="password" inputmode="numeric" class="field-input" placeholder="••••" maxlength="4" autocomplete="off" />
+        <button class="btn btn-primary" onclick="enterGame()">Entrar no jogo →</button>
+        <p class="hint">Novo aqui? Crie um PIN. Já tem? Use o mesmo para continuar.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="goAdmin()">🔐 Acesso do professor</button>
+    </div>
+  </div>
+
+  <!-- TELA 2 — AGUARDANDO -->
+  <div id="screen-waiting" class="screen">
+    <div class="waiting-center">
+      <div class="player-badge" id="waiting-avatar"></div>
+      <h2 id="waiting-name" class="waiting-name"></h2>
+      <div class="status-box" id="waiting-status">
+        <div class="spinner"></div>
+        <p>Aguardando o professor iniciar a rodada…</p>
+      </div>
+      <div class="round-info" id="round-info" style="display:none">
+        <span class="round-pill" id="round-pill"></span>
+        <p class="round-letter-label">A letra da rodada é:</p>
+        <div class="big-letter" id="waiting-letter"></div>
+      </div>
+      <div id="waiting-scorebox" class="waiting-scorebox" style="display:none"></div>
+      <button class="btn btn-logout" onclick="logout()">Sair</button>
+    </div>
+  </div>
+
+  <!-- TELA 3 — JOGO -->
+  <div id="screen-game" class="screen">
+    <header class="game-header">
+      <div class="game-header-left">
+        <span class="game-round-tag" id="game-round-tag"></span>
+        <span class="game-letter-badge" id="game-letter-badge"></span>
+      </div>
+      <div class="game-header-right">
+        <span class="game-player-name" id="game-player-name"></span>
+      </div>
+    </header>
+    <div class="categories-grid" id="categories-grid"></div>
+    <div class="stop-bar">
+      <button class="btn btn-stop" id="btn-stop" disabled onclick="pressStop()">🛑 STOP!</button>
+      <p class="stop-hint" id="stop-hint">Preencha todas as categorias para liberar o STOP</p>
+    </div>
+  </div>
+
+  <!-- TELA 4 — RESULTADO (correção manual) -->
+  <div id="screen-result" class="screen">
+    <header class="result-header">
+      <h2 id="result-round-title"></h2>
+      <p id="result-stopped-by" class="result-sub"></p>
+    </header>
+    <div id="result-content" class="result-content"></div>
+    <div class="result-footer">
+      <div class="score-summary" id="score-summary"></div>
+      <p class="result-hint">Marque cada resposta conforme o professor indicar.</p>
+    </div>
+  </div>
+
+  <!-- TELA 5 — ADMIN -->
+  <div id="screen-admin" class="screen">
+    <header class="admin-header">
+      <h2>🏫 Painel do Professor</h2>
+      <button class="btn btn-ghost-sm" onclick="logout()">Sair</button>
+    </header>
+    <div class="admin-body">
+
+      <section class="admin-section">
+        <h3 class="section-title">Configurar jogo</h3>
+        <label class="field-label">Categorias (uma por linha)</label>
+        <textarea id="admin-categories" class="field-textarea" rows="6">Nome
+Animal
+Fruta
+País
+Objeto
+Cor</textarea>
+        <label class="field-label mt">Letras disponíveis para sorteio</label>
+        <input id="admin-letters" type="text" class="field-input" value="A B C D E F G H I J L M N O P R S T V" />
+        <div class="admin-btn-row">
+          <button class="btn btn-primary" onclick="adminSaveConfig()" style="margin-top:0">💾 Salvar configuração</button>
+          <button class="btn btn-danger" onclick="adminResetAll()">🗑️ Resetar tudo</button>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <h3 class="section-title">Controle da rodada</h3>
+        <div class="admin-round-row">
+          <div class="admin-stat">
+            <span class="stat-num" id="admin-round-num">—</span>
+            <span class="stat-label">Rodada</span>
+          </div>
+          <div class="admin-stat">
+            <span class="stat-num" id="admin-letter-now">—</span>
+            <span class="stat-label">Letra</span>
+          </div>
+          <div class="admin-stat">
+            <span class="stat-num" id="admin-players-count">0</span>
+            <span class="stat-label">Jogadores</span>
+          </div>
+        </div>
+        <div class="admin-btn-row">
+          <button class="btn btn-start" id="btn-start-round" onclick="adminStartRound()">▶ Iniciar rodada</button>
+          <button class="btn btn-end"   id="btn-end-round"   onclick="adminEndRound()" disabled>⏹ Encerrar rodada</button>
+        </div>
+        <div class="admin-stop-alert" id="admin-stop-alert" style="display:none">
+          🛑 <strong id="admin-stop-who"></strong> pressionou STOP!
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <h3 class="section-title">Jogadores cadastrados</h3>
+        <div id="admin-players-list" class="players-list"></div>
+      </section>
+
+      <section class="admin-section">
+        <h3 class="section-title">Placar geral</h3>
+        <div id="admin-scoreboard" class="scoreboard-table"></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- MODAL — PIN do professor -->
+  <div id="modal-admin" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <h3>Acesso do Professor</h3>
+      <p style="font-size:.85rem;color:var(--muted)">PIN padrão: <strong style="color:var(--gold)">1234</strong></p>
+      <input id="admin-pin-input" type="password" inputmode="numeric" class="field-input" placeholder="PIN do professor" maxlength="6" />
+      <div class="modal-row">
+        <button class="btn btn-ghost" onclick="closeAdminModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="confirmAdminPin()" style="margin-top:0">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
